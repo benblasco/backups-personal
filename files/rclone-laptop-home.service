@@ -1,0 +1,10 @@
+# Source: https://github.com/benblasco/backups-personal
+[Unit]
+Description=Rclone sync laptop home directory to micro.lan
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=rclone sync /var/home/bblasco/ micro:/mnt/wd_xfs1/laptop_home/ --filter-from=%h/.config/rclone/rclone-laptop-home-filter.txt --log-file=%h/rclone_logs/laptop-home.log --log-level=INFO --stats-log-level NOTICE
+ExecStopPost=/var/usrlocal/bin/rclone-notify.sh rclone-laptop-home %h/rclone_logs/laptop-home.log

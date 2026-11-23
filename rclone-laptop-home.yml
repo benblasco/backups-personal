@@ -1,0 +1,84 @@
+---
+- name: Deploy laptop home rclone backup (localhost user unit)
+  hosts: localhost
+  become: true
+
+  pre_tasks:
+    - name: Ensure rclone log directory exists
+      ansible.builtin.file:
+        path: /var/home/bblasco/rclone_logs
+        state: directory
+        owner: bblasco
+        group: bblasco
+        mode: "0755"
+
+    - name: Ensure rclone config directory exists
+      ansible.builtin.file:
+        path: /var/home/bblasco/.config/rclone
+        state: directory
+        owner: bblasco
+        group: bblasco
+        mode: "0700"
+
+    - name: Install rclone laptop home filter rules
+      ansible.builtin.copy:
+        src: rclone-laptop-home-filter.txt
+        dest: /var/home/bblasco/.config/rclone/rclone-laptop-home-filter.txt
+        owner: bblasco
+        group: bblasco
+        mode: "0644"
+
+    - name: Check for local rclone.conf in repo files/
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/files/rclone.conf"
+      register: rclone_conf_src
+
+    - name: Copy rclone configuration
+      ansible.builtin.copy:
+        src: rclone.conf
+        dest: /var/home/bblasco/.config/rclone/rclone.conf
+        owner: bblasco
+        group: bblasco
+        mode: "0600"
+      when: rclone_conf_src.stat.exists
+
+    - name: Ensure micro SFTP remote in rclone.conf
+      ansible.builtin.blockinfile:
+        path: /var/home/bblasco/.config/rclone/rclone.conf
+        marker: "# {mark} ANSIBLE MANAGED micro remote"
+        block: |
+          [micro]
+          type = sftp
+          host = micro.lan
+          port = 22
+          user = bblasco
+          key_file = /var/home/bblasco/.ssh/id_rsa
+        insertafter: EOF
+        owner: bblasco
+        group: bblasco
+        mode: "0600"
+        create: true
+
+    - name: Ensure /var/usrlocal/bin exists
+      ansible.builtin.file:
+        path: /var/usrlocal/bin
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy rclone post-run notification script
+      ansible.builtin.template:
+        src: rclone-notify.sh.j2
+        dest: /var/usrlocal/bin/rclone-notify.sh
+        owner: root
+        group: root
+        mode: "0755"
+
+  vars:
+    systemd_unit_files:
+      - item: rclone-laptop-home.service
+        user: bblasco
+
+  roles:
+    - fedora.linux_system_roles.systemd

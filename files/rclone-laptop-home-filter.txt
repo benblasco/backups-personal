@@ -1,0 +1,16 @@
+# Rclone filter rules for laptop home backup (exclude caches and junk).
+# See README.rclone-laptop-home.md and https://rclone.org/filtering/
+
+- .cache/**
+- **/.cache/**
+- **/Cache/**
+- **/cache/**
+- .local/lib/python*/**
+- .local/share/containers/**
+- .local/share/Trash/**
+- .mozilla/firefox/*/cache2/**
+- .var/app/**/cache/**
+- .npm/_cacache/**
+- **/.cursor/**/Cache/**
+- **/.config/Cursor/Cache/**
+- **/Steam/**/downloading/**

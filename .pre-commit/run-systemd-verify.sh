@@ -17,7 +17,7 @@ if [[ ! -x "$ROOT/usr/bin/rclone" ]]; then
   chmod +x "$ROOT/usr/bin/rclone"
 fi
 
-for target in sysinit.target basic.target multi-user.target; do
+for target in sysinit.target basic.target multi-user.target network-online.target; do
   if [[ ! -f "$LIB_UNIT_DIR/$target" && -f "/usr/lib/systemd/system/$target" ]]; then
     cp "/usr/lib/systemd/system/$target" "$LIB_UNIT_DIR/"
   fi
