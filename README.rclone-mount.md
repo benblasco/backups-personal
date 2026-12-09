@@ -36,9 +36,9 @@ drop, `rclone` stays responsive.
 
 ### Implementation
 
-First, we configure a new rclone remote as follows:
+First, we configure a new rclone remote called "micro" as follows:
 
-name: home
+name: micro
 Storage: 55 (SSH SFTP)
 host: <server host>
 user: bblasco
@@ -56,7 +56,7 @@ ssh: default (blank)
 
 ```bash
 ❯ more ~/.config/rclone/rclone.conf
-[home]
+[micro]
 type = sftp
 host = <server host>
 port = <server port>
@@ -75,7 +75,7 @@ To make rclone act like sshfs but with high fault tolerance, configure your SFTP
 run the following optimized mount command:
 
 ```bash
-rclone mount home:/var/mnt/sg1 /var/mnt/sg1 \
+rclone mount micro:/var/mnt/sg1 /var/mnt/sg1 \
   --vfs-cache-mode full \
   --vfs-cache-max-age 2h \
   --vfs-cache-max-size 10G \
