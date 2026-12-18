@@ -16,3 +16,43 @@
 - **/Steam/**/downloading/**
 - rclone_logs/**
 - .dropbox-dist/**
+
+# Tier 1 — session, trash, build hygiene
+- .gvfs/**
+- .local/share/gvfs-metadata/**
+- .Trash/**
+- .Trash-*/**
+- .dbus/**
+- .docker/**
+- .ccache/**
+- **/__pycache__/**
+- **/*.pyc
+- .bash_history*
+
+# Tier 2 — editors and Codex (not Cursor User/globalStorage)
+- .config/Cursor/CachedData/**
+- .config/Cursor/logs/**
+- .config/Cursor/GPUCache/**
+- .config/Cursor/Code Cache/**
+- .cursor/plugins/cache/**
+- .config/Code/CachedExtensionVSIXs/**
+- .config/Code/CachedData/**
+- .config/Code/Cache/**
+- .config/Code/logs/**
+- .config/Code/GPUCache/**
+- .codex/packages/**
+- .codex/cache/**
+- .config/Codex/component_crx_cache/**
+- .config/Codex/CertificateRevocation/**
+- .config/Codex/WidevineCdm/**
+- .config/Codex/WasmTtsEngine/**
+- .config/Codex/GPUPersistentCache/**
+- .config/Codex/artifact-sessions/**
+
+# Tier 3 — regenerable dev dependencies (Downloads still backed up)
+- .local/share/powershell/Modules/**
+- node_modules/**
+- **/.venv/**
+- **/venv/**
+- .cargo/registry/**
+- .rustup/toolchains/**

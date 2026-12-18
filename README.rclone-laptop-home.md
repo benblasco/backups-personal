@@ -44,16 +44,22 @@ The job uses **`rclone sync`**: the destination mirrors the laptop. Files remove
 
 ## Excluded paths
 
-Filter rules live in [`files/rclone-laptop-home-filter.txt`](files/rclone-laptop-home-filter.txt) and are deployed to `~/.config/rclone/rclone-laptop-home-filter.txt`. They skip typical caches, trash, and partial downloads, including:
+Filter rules live in [`files/rclone-laptop-home-filter.txt`](files/rclone-laptop-home-filter.txt) and are deployed to `~/.config/rclone/rclone-laptop-home-filter.txt`. They skip typical caches, trash, and regenerable data, including:
 
 - `.cache` and nested `**/.cache/**`
 - Browser and app `Cache` / `cache` directories
 - `.local/lib/python*` (pip `--user` site-packages)
 - `.local/share/containers/` (rootless Podman local store)
-- `.local/share/Trash`
-- Firefox `cache2`, Flatpak `cache`, npm `_cacache`, Cursor caches, Steam `downloading`
+- `.local/share/Trash`, `.Trash/**`, `.Trash-*/**`
+- GVFS mounts and metadata (`.gvfs/**`, `.local/share/gvfs-metadata/**`)
+- Session and tooling noise: `.dbus/**`, `.docker/**`, `.ccache/**`, `**/__pycache__/**`, `**/*.pyc`, `.bash_history*`
+- Firefox `cache2`, Flatpak `cache`, npm `_cacache`, Steam `downloading`
+- Cursor / VS Code / Codex caches and logs (not user settings or state): `.config/Cursor/CachedData`, `logs`, `GPUCache`, `Code Cache`; `.cursor/plugins/cache/**`; `.config/Code` cache and extension VSIX caches; `.codex/packages`, `.codex/cache`; `.config/Codex` component CRX, revocation, Widevine, Wasm TTS, GPU persistent cache, `artifact-sessions`
+- Regenerable dev trees: PowerShell `Modules`, `node_modules/**`, `**/.venv/**`, `**/venv/**`, `.cargo/registry/**`, `.rustup/toolchains/**`
 - `rclone_logs/**` — the unit writes `~/rclone_logs/laptop-home.log` inside the sync tree; excluding it avoids “source file is being updated” failures while the job appends to its own log
 - `.dropbox-dist/**` — Dropbox’s packaged app directory is often not readable (`permission denied`); exclude it unless you need that tree on the server
+
+**Still backed up:** `~/Downloads/**`, Dropbox sync folders, `~/.config/Cursor/User/settings.json`, `~/.config/Cursor/User/globalStorage/**`, git repos, and project source (minus excluded `node_modules` / venv trees).
 
 Edit the file in the repo or on disk, redeploy with `ansible-playbook -i inventory.yml rclone-laptop-home.yml --ask-become-pass` (or copy to `~/.config/rclone/rclone-laptop-home-filter.txt`), then verify with `rclone sync --dry-run` before the next backup.
 
