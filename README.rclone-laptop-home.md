@@ -52,8 +52,10 @@ Filter rules live in [`files/rclone-laptop-home-filter.txt`](files/rclone-laptop
 - `.local/share/containers/` (rootless Podman local store)
 - `.local/share/Trash`
 - Firefox `cache2`, Flatpak `cache`, npm `_cacache`, Cursor caches, Steam `downloading`
+- `rclone_logs/**` — the unit writes `~/rclone_logs/laptop-home.log` inside the sync tree; excluding it avoids “source file is being updated” failures while the job appends to its own log
+- `.dropbox-dist/**` — Dropbox’s packaged app directory is often not readable (`permission denied`); exclude it unless you need that tree on the server
 
-Edit the file in the repo or on disk, then verify with `rclone sync --dry-run` before the next backup.
+Edit the file in the repo or on disk, redeploy with `ansible-playbook -i inventory.yml rclone-laptop-home.yml --ask-become-pass` (or copy to `~/.config/rclone/rclone-laptop-home-filter.txt`), then verify with `rclone sync --dry-run` before the next backup.
 
 ## Deploying the systemd unit
 
